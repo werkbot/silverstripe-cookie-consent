@@ -2,13 +2,13 @@
 
 namespace Broarm\CookieConsent\Model;
 
+use Override;
 use Broarm\CookieConsent\CookieConsent;
 use Broarm\CookieConsent\Forms\CookieConsentCheckBoxField;
 use Broarm\CookieConsent\Gridfield\GridFieldConfigCookies;
 use Exception;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Environment;
-use SilverStripe\Core\Config\Config;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\DB;
 use SilverStripe\Forms\FieldList;
@@ -18,7 +18,6 @@ use SilverStripe\Forms\HTMLEditor\HTMLEditorField;
 use SilverStripe\Forms\Tab;
 use SilverStripe\Forms\TabSet;
 use SilverStripe\Forms\TextField;
-use SilverStripe\View\SSViewer;
 
 /**
  * CookieGroup that holds type of cookies
@@ -40,39 +39,40 @@ class CookieGroup extends DataObject
 
     private static $table_name = 'CookieGroup';
 
-    private static $db = array(
+    private static $db = [
         'ConfigName' => 'Varchar(255)',
         'Title' => 'Varchar(255)',
         'Content' => 'HTMLText',
-    );
+    ];
 
-    private static $indexes = array(
+    private static $indexes = [
         'ConfigName' => true
-    );
+    ];
 
-    private static $has_many = array(
+    private static $has_many = [
         'Cookies' => CookieDescription::class . '.Group'
-    );
+    ];
 
-    private static $translate = array(
+    private static $translate = [
         'Title',
         'Content'
-    );
+    ];
 
     /**
      * @return FieldList|mixed
      */
+    #[Override]
     public function getCMSFields()
     {
         $fields = FieldList::create(TabSet::create('Root', $mainTab = Tab::create('Main')));
-        $fields->addFieldsToTab('Root.Main', array(
+        $fields->addFieldsToTab('Root.Main', [
             TextField::create('Title', $this->fieldLabel('Title')),
             GridField::create('Cookies', $this->fieldLabel('Cookies'), $this->Cookies(), GridFieldConfigCookies::create())
-        ));
+        ]);
 
-        $fields->addFieldsToTab('Root.Description', array(
+        $fields->addFieldsToTab('Root.Description', [
             HtmlEditorField::create('Content', $this->fieldLabel('Content'))
-        ));
+        ]);
 
         $this->extend('updateCMSFields', $fields);
         return $fields;
@@ -95,12 +95,13 @@ class CookieGroup extends DataObject
      */
     public function createField()
     {
-        return new CookieConsentCheckBoxField($this);
+        return CookieConsentCheckBoxField::create($this);
     }
 
     /**
      * @throws Exception
      */
+    #[Override]
     public function requireDefaultRecords()
     {
         parent::requireDefaultRecords();
@@ -115,11 +116,11 @@ class CookieGroup extends DataObject
 
             foreach ($cookiesConfig as $groupName => $providers) {
                 if (!$group = self::get()->find('ConfigName', $groupName)) {
-                    $group = self::create(array(
+                    $group = self::create([
                         'ConfigName' => $groupName,
-                        'Title' => _t(__CLASS__ . ".$groupName", $groupName),
-                        'Content' => _t(__CLASS__ . ".{$groupName}_Content", $groupName)
-                    ));
+                        'Title' => _t(self::class . ".$groupName", $groupName),
+                        'Content' => _t(self::class . ".{$groupName}_Content", $groupName)
+                    ]);
 
                     $group->write();
                     DB::alteration_message(sprintf('Cookie group "%s" created', $groupName), 'created');
@@ -127,7 +128,7 @@ class CookieGroup extends DataObject
 
                 foreach ($providers as $providerName => $cookies) {
                     if ($providerName === self::LOCAL_PROVIDER && Director::is_cli() && $url = Environment::getEnv('SS_BASE_URL')) {
-                        $providerLabel = parse_url($url, PHP_URL_HOST);
+                        $providerLabel = parse_url((string) $url, PHP_URL_HOST);
                     } elseif ($providerName === self::LOCAL_PROVIDER) {
                         $providerLabel = Director::host();
                     } else {
@@ -135,19 +136,19 @@ class CookieGroup extends DataObject
                     }
 
                     foreach ($cookies as $cookieName) {
-                        $cookie = CookieDescription::get()->filter(array(
+                        $cookie = CookieDescription::get()->filter([
                             'ConfigName' => $cookieName,
                             'Provider' => $providerLabel
-                        ))->first();
+                        ])->first();
 
                         if (!$cookie) {
-                            $cookie = CookieDescription::create(array(
+                            $cookie = CookieDescription::create([
                                 'ConfigName' => $cookieName,
                                 'Title' => $cookieName,
                                 'Provider' => $providerLabel,
                                 'Purpose' => _t("CookieConsent_{$providerName}.{$cookieName}_Purpose", "$cookieName"),
                                 'Expiry' => _t("CookieConsent_{$providerName}.{$cookieName}_Expiry", 'Session')
-                            ));
+                            ]);
 
                             $group->Cookies()->add($cookie);
                             $cookie->flushCache();
@@ -161,6 +162,7 @@ class CookieGroup extends DataObject
         }
     }
 
+    #[Override]
     public function canCreate($member = null, $context = [])
     {
         return false;
@@ -172,6 +174,7 @@ class CookieGroup extends DataObject
      * @param null $member
      * @return bool
      */
+    #[Override]
     public function canDelete($member = null)
     {
         $cookieConfig = CookieConsent::config()->get('cookies');

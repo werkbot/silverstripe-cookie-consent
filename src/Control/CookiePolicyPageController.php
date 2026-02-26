@@ -17,9 +17,9 @@ use SilverStripe\View\Requirements;
  */
 class CookiePolicyPageController extends PageController
 {
-    private static $allowed_actions = array(
+    private static $allowed_actions = [
         'Form'
-    );
+    ];
 
     /**
      * Make sure we don't trigger the cookie consent popup on this page
@@ -56,19 +56,19 @@ class CookiePolicyPageController extends PageController
                 // installed, the form fails to render.  The reason is that 1) The HTML for the form is injected into
                 // the output as HTMLText object  2) And HTMLText that has 4 or more spaces as a prefix is treated as
                 // being code content.  This broke the form rendering
-                $content = implode("\n", array_map('trim', explode("\n", $content) ?? ''));
+                $content = implode("\n", array_map(trim(...), explode("\n", $content) ?? ''));
 
-                return array(
+                return [
                     'Content' => DBField::create_field('HTMLText', $content),
                     'Form' => ""
-                );
+                ];
             }
         }
 
-        return array(
+        return [
             'Content' => DBField::create_field('HTMLText', $this->Content),
             'Form' => $this->Form()
-        );
+        ];
     }
 
     /**

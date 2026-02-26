@@ -4,7 +4,6 @@ namespace Broarm\CookieConsent\Forms;
 
 use Broarm\CookieConsent\CookieConsent;
 use Broarm\CookieConsent\Model\CookieGroup;
-use SilverStripe\Core\Config\Config;
 use SilverStripe\Control\Controller;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
@@ -17,7 +16,7 @@ use SilverStripe\Forms\FormAction;
  */
 class CookieConsentForm extends Form
 {
-    protected $extraClasses = array('cookie-consent-form');
+    protected $extraClasses = ['cookie-consent-form'];
 
     public function __construct(Controller $controller, $name)
     {
@@ -33,7 +32,7 @@ class CookieConsentForm extends Form
             }
         }
 
-        $actions = FieldList::create(FormAction::create('submitConsent', _t(__CLASS__ . '.Save', 'Save')));
+        $actions = FieldList::create(FormAction::create('submitConsent', _t(self::class . '.Save', 'Save')));
         parent::__construct($controller, $name, $fields, $actions);
     }
 
@@ -54,7 +53,7 @@ class CookieConsentForm extends Form
             }
         }
 
-        $form->sessionMessage(_t(__CLASS__ . '.FormMessage', 'Your preferences have been saved'), 'good');
+        $form->sessionMessage(_t(self::class . '.FormMessage', 'Your preferences have been saved'), 'good');
         $this->getController()->redirectBack();
     }
 }

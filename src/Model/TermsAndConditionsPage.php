@@ -17,14 +17,14 @@ class TermsAndConditionsPage extends Page
 {
     private static $table_name = 'TermsAndConditionsPage';
 
-    private static $defaults = array(
+    private static $defaults = [
         'ShowInMenus' => 0
-    );
+    ];
 
     public function populateDefaults()
     {
-        $this->Title = _t(__CLASS__ . '.Title', 'Terms and Conditions');
-        $this->Content = _t(__CLASS__ .'.Content', '<p>Default terms and conditions</p>');
+        $this->Title = _t(self::class . '.Title', 'Terms and Conditions');
+        $this->Content = _t(self::class .'.Content', '<p>Default terms and conditions</p>');
         parent::populateDefaults();
     }
 

@@ -11,6 +11,7 @@
         }
     ],
     "require": {
+        "php": "^8.3",
         "silverstripe/framework": "^6",
         "silverstripe/cms": "^6",
         "symbiote/silverstripe-gridfieldextensions": "*"
@@ -24,6 +25,15 @@
     "autoload": {
         "psr-4": {
             "Broarm\\CookieConsent\\": "src"
+        }
+    },
+    "require-dev": {
+        "wernerkrauss/silverstripe-rector": "^1"
+    },
+    "config": {
+        "allow-plugins": {
+            "composer/installers": true,
+            "silverstripe/vendor-plugin": true
         }
     }
 }

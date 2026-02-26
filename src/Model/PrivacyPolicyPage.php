@@ -17,14 +17,14 @@ class PrivacyPolicyPage extends Page
 {
     private static $table_name = 'PrivacyPolicyPage';
 
-    private static $defaults = array(
+    private static $defaults = [
         'ShowInMenus' => 0
-    );
+    ];
 
     public function populateDefaults()
     {
-        $this->Title = _t(__CLASS__ . '.Title', 'Privacy Policy');
-        $this->Content = _t(__CLASS__ .'.Content', '<p>Default privacy policy</p>');
+        $this->Title = _t(self::class . '.Title', 'Privacy Policy');
+        $this->Content = _t(self::class .'.Content', '<p>Default privacy policy</p>');
         parent::populateDefaults();
     }
 

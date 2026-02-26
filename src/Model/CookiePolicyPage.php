@@ -23,14 +23,14 @@ class CookiePolicyPage extends Page
 
     private static $controller_name = CookiePolicyPageController::class;
 
-    private static $defaults = array(
+    private static $defaults = [
         'ShowInMenus' => 0
-    );
+    ];
 
     public function populateDefaults()
     {
-        $this->Title = _t(__CLASS__ . '.Title', 'Cookie Policy');
-        $this->Content = _t(__CLASS__ .'.Content', '<p>$CookieConsentForm</p><p>[cookiegrouptable group="Necessary"]</p><p>[cookiegrouptable group="Analytics"]</p><p>[cookiegrouptable group="Marketing"]</p><p>[cookiegrouptable group="Preferences"]</p>');
+        $this->Title = _t(self::class . '.Title', 'Cookie Policy');
+        $this->Content = _t(self::class .'.Content', '<p>$CookieConsentForm</p><p>[cookiegrouptable group="Necessary"]</p><p>[cookiegrouptable group="Analytics"]</p><p>[cookiegrouptable group="Marketing"]</p><p>[cookiegrouptable group="Preferences"]</p>');
         parent::populateDefaults();
     }
 

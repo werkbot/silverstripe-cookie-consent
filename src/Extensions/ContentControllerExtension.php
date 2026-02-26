@@ -6,7 +6,6 @@ use Broarm\CookieConsent\CookieConsent;
 use Broarm\CookieConsent\Control\CookiePolicyPageController;
 use Broarm\CookieConsent\Model\CookiePolicyPage;
 use Exception;
-use SilverStripe\CMS\Controllers\ContentController;
 use SilverStripe\Core\Extension;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Manifest\ModuleLoader;
@@ -23,16 +22,16 @@ use SilverStripe\Control\Director;
  */
 class ContentControllerExtension extends Extension
 {
-    private static $allowed_actions = array('acceptAllCookies');
+    private static $allowed_actions = ['acceptAllCookies'];
 
     /**
      * Place the necessary js and css
      *
-     * @throws \Exception
+     * @throws Exception
      */
     public function onAfterInit()
     {
-        if (($this->CookieConsentIsInXHRMode() && Config::inst()->get(CookieConsent::class, 'include_css')) || !($this->owner instanceof Security) && Config::inst()->get(CookieConsent::class, 'include_css') && !CookieConsent::check()) {
+        if (($this->CookieConsentIsInXHRMode() && Config::inst()->get(CookieConsent::class, 'include_css')) || !($this->getOwner() instanceof Security) && Config::inst()->get(CookieConsent::class, 'include_css') && !CookieConsent::check()) {
             $module = ModuleLoader::getModule('bramdeleeuw/cookieconsent');
             Requirements::css($module->getResource('css/cookieconsent.css')->getRelativePath());
         }
@@ -74,7 +73,7 @@ class ContentControllerExtension extends Extension
         $cookiePolicy = $controller ? $controller instanceof CookiePolicyPageController : false;
         $hasConsent = CookieConsent::check();
         $prompt = !$securiy && !$cookiePolicy && !$hasConsent;
-        $this->owner->extend('updatePromptCookieConsent', $prompt);
+        $this->getOwner()->extend('updatePromptCookieConsent', $prompt);
         return $prompt;
     }
 
@@ -93,18 +92,18 @@ class ContentControllerExtension extends Extension
         CookieConsent::grantAll();
 
         // Get the url the same as the redirect back method gets it
-        $url = $this->owner->getBackURL()
-            ?: $this->owner->getReturnReferer()
+        $url = $this->getOwner()->getBackURL()
+            ?: $this->getOwner()->getReturnReferer()
                 ?: Director::baseURL();
 
         $cachebust = uniqid();
-        if (parse_url($url, PHP_URL_QUERY)) {
+        if (parse_url((string) $url, PHP_URL_QUERY)) {
             $url = Director::absoluteURL("$url&acceptCookies=$cachebust");
         } else {
             $url = Director::absoluteURL("$url?acceptCookies=$cachebust");
         }
 
-        $this->owner->redirect($url);
+        $this->getOwner()->redirect($url);
     }
 
     public function getAcceptAllCookiesLink()
